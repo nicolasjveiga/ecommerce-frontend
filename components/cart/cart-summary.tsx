@@ -32,13 +32,6 @@ export function CartSummary() {
           <span>{formatPrice(cartTotal)}</span>
         </div>
 
-        <div className="flex justify-between">
-          <span>Frete</span>
-          <span>{shipping === 0 ? "Grátis" : formatPrice(shipping)}</span>
-        </div>
-
-        {cartTotal > 100 && <p className="text-sm text-green-600">🎉 Frete grátis para pedidos acima de R$ 100!</p>}
-
         <Separator />
 
         <div className="flex justify-between font-semibold text-lg">

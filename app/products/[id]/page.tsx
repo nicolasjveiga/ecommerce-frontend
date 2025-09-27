@@ -113,12 +113,11 @@ export default function ProductPage() {
         {/* Product Image */}
         <div className="aspect-square relative overflow-hidden rounded-lg">
           <Image
-              src={`${process.env.NEXT_PUBLIC_API_URL}/${product.image}`}
-              alt={product.name}
-              fill
-              className="object-cover"
-            />
-
+            src={product.image || `/placeholder.svg?height=300&width=300&query=${encodeURIComponent(product.name)}`}
+            alt={product.name}
+            fill
+            className="object-cover group-hover:scale-105 transition-transform duration-200"
+          />
         </div>
 
         {/* Product Details */}

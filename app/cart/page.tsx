@@ -8,10 +8,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import Link from "next/link"
 import { ShoppingBag } from "lucide-react"
+import { useEffect } from "react"
 
 export default function CartPage() {
   const { user } = useAuth()
-  const { cartItems, isLoading, clearCart } = useCart()
+  const { cartItems, isLoading, clearCart, refreshCart } = useCart()
+
+  useEffect(() => {
+      refreshCart()
+  }, [])
 
   if (!user) {
     return (

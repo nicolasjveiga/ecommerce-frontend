@@ -10,6 +10,7 @@ import { Plus, Search, Edit, Trash2 } from "lucide-react"
 import { apiClient, type Product } from "@/lib/api"
 import { useToast } from "@/hooks/use-toast"
 import Image from "next/image"
+import Link from "next/link"
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
@@ -71,10 +72,12 @@ export default function AdminProductsPage() {
             <h1 className="text-3xl font-bold">Gerenciar Produtos</h1>
             <p className="text-muted-foreground">Visualize e gerencie todos os produtos da loja</p>
           </div>
-          <Button>
-            <Plus className="mr-2 h-4 w-4" />
-            Adicionar Produto
-          </Button>
+          <Link href="/admin/products/create">
+            <Button>
+              <Plus className="mr-2 h-4 w-4" />
+              Adicionar Produto
+            </Button>
+          </Link>
         </div>
 
         <Card>
@@ -136,9 +139,12 @@ export default function AdminProductsPage() {
                       </div>
 
                       <div className="flex items-center space-x-2">
-                        <Button variant="outline" size="sm">
-                          <Edit className="h-4 w-4" />
-                        </Button>
+                        <Link href={`/admin/products/${product.id}/edit`}> 
+                          <Button variant="outline" size="sm">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                        </Link>
+
                         <Button variant="outline" size="sm">
                           <Trash2 className="h-4 w-4" />
                         </Button>

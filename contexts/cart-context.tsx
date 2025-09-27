@@ -22,6 +22,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const { user } = useAuth()
+  const [isMounted, setIsMounted] = useState(false)
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
   const cartTotal = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0)
@@ -44,39 +45,31 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const updateQuantity = async (cartItemId: number, quantity: number) => {
-    try {
-      await apiClient.updateCartItem(cartItemId, quantity)
-      await refreshCart()
-    } catch (error) {
-      console.error("Error updating cart item:", error)
-      throw error
+  useEffect(() => {
+    // garante que o código só rode no client
+    setIsMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (isMounted && user) {
+      refreshCart()
     }
+  }, [isMounted, user])
+
+  const updateQuantity = async (cartItemId: number, quantity: number) => {
+    await apiClient.updateCartItem(cartItemId, quantity)
+    await refreshCart()
   }
 
   const removeItem = async (cartItemId: number) => {
-    try {
-      await apiClient.removeFromCart(cartItemId)
-      await refreshCart()
-    } catch (error) {
-      console.error("Error removing cart item:", error)
-      throw error
-    }
+    await apiClient.removeFromCart(cartItemId)
+    await refreshCart()
   }
 
   const clearCart = async () => {
-    try {
-      await apiClient.clearCart()
-      await refreshCart()
-    } catch (error) {
-      console.error("Error clearing cart:", error)
-      throw error
-    }
+    await apiClient.clearCart()
+    await refreshCart()
   }
-
-  useEffect(() => {
-    refreshCart()
-  }, [user])
 
   return (
     <CartContext.Provider

@@ -70,7 +70,7 @@ export default function ProductsPage() {
     // Trigger filter update
     handleFiltersChange({
       categories: [],
-      priceRange: [0, 1000],
+      priceRange: [0, 5000],
       inStock: false,
     })
   }

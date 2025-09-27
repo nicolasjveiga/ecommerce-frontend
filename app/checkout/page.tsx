@@ -63,24 +63,29 @@ export default function CheckoutPage() {
     }
 
     setIsProcessing(true)
+
     try {
       const order = await apiClient.createOrder(selectedAddressId)
       await clearCart()
+
       toast({
-        title: "Pedido realizado com sucesso!",
-        description: `Seu pedido #${order.id} foi criado.`,
+        title: "Pedido realizado",
+        description: `Seu pedido #${order.id} foi criado com sucesso!`,
       })
-      router.push(`/orders/${order.id}`)
+
+      router.push(`/orders`)
     } catch (error) {
+      console.error("Error placing order:", error)
       toast({
-        title: "Erro ao processar pedido",
-        description: "Não foi possível finalizar seu pedido. Tente novamente.",
+        title: "Erro ao finalizar pedido",
+        description: "Ocorreu um erro ao tentar finalizar seu pedido. Tente novamente.",
         variant: "destructive",
       })
     } finally {
       setIsProcessing(false)
     }
   }
+
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("pt-BR", {

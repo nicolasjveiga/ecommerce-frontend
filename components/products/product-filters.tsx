@@ -18,7 +18,7 @@ interface ProductFiltersProps {
 export function ProductFilters({ onFiltersChange }: ProductFiltersProps) {
   const [categories, setCategories] = useState<Category[]>([])
   const [selectedCategories, setSelectedCategories] = useState<number[]>([])
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000])
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000])
   const [inStock, setInStock] = useState(false)
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function ProductFilters({ onFiltersChange }: ProductFiltersProps) {
             <Slider
               value={priceRange}
               onValueChange={(value) => setPriceRange(value as [number, number])}
-              max={1000}
+              max={5000}
               min={0}
               step={10}
               className="mb-2"

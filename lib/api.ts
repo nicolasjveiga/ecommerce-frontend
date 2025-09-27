@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://157.230.148.231:8005/api"
+const API_BASE_URL = "http://localhost:8005/api"
 
 export interface User {
   id: number
@@ -77,12 +77,6 @@ export interface Order {
 class ApiClient {
   private token: string | null = null
 
-  constructor() {
-    if (typeof window !== "undefined") {
-      this.token = localStorage.getItem("auth_token")
-    }
-  }
-
   setToken(token: string) {
     this.token = token
     if (typeof window !== "undefined") {
@@ -99,27 +93,36 @@ class ApiClient {
 
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`
+
     const headers: HeadersInit = {
-      "Content-Type": "application/json",
       ...options.headers,
+      "Content-Type": options.body instanceof FormData ? undefined : "application/json",
     }
 
-    if (this.token) {
-      headers.Authorization = `Bearer ${this.token}`
+    // pegar token do localStorage a cada request, garantindo que sempre exista
+    const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : this.token
+    if (token) headers.Authorization = `Bearer ${token}`
+
+    let response: Response
+    try {
+      response = await fetch(url, { ...options, headers })
+    } catch (networkError) {
+      throw new Error(`Network error: ${networkError}`)
     }
 
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    })
+    let jsonResponse: any = null
+    try {
+      jsonResponse = await response.json()
+    } catch {
+      jsonResponse = undefined
+    }
 
     if (!response.ok) {
-      throw new Error(`API Error: ${response.status} ${response.statusText}`)
+      const message = jsonResponse?.message || response.statusText
+      throw new Error(`API Error: ${response.status} - ${message}`)
     }
 
-    const jsonResponse = await response.json()
-
-    return jsonResponse.data || jsonResponse
+    return (jsonResponse?.data ?? jsonResponse) as T
   }
 
   // Auth endpoints
@@ -144,6 +147,22 @@ class ApiClient {
 
   async getProduct(id: number): Promise<Product> {
     return this.request<Product>(`/products/${id}`)
+  }
+
+  async createProduct(product: FormData): Promise<Product> {
+    return this.request<Product>("/products", {
+      method: "POST",
+      body: product,
+      headers: {},
+    })
+  }
+
+  async updateProduct(id: number, product: FormData): Promise<Product> {
+    return this.request<Product>(`/products/${id}`, {
+      method: "POST",
+      body: product,
+      headers: {},
+    })
   }
 
   // Category endpoints
@@ -198,7 +217,10 @@ class ApiClient {
     })
   }
 
-  async updateAddress(addressId: number, addressData: Partial<Omit<Address, "id" | "user_id">>): Promise<Address> {
+  async updateAddress(
+    addressId: number,
+    addressData: Partial<Omit<Address, "id" | "user_id">>,
+  ): Promise<Address> {
     return this.request<Address>(`/addresses/${addressId}`, {
       method: "PUT",
       body: JSON.stringify(addressData),
@@ -246,7 +268,10 @@ class ApiClient {
   }
 
   // User profile endpoints
-  async updateUser(userId: number, userData: { name?: string; email?: string; password?: string }): Promise<User> {
+  async updateUser(
+    userId: number,
+    userData: { name?: string; email?: string; password?: string },
+  ): Promise<User> {
     return this.request<User>(`/users/${userId}`, {
       method: "PUT",
       body: JSON.stringify(userData),
